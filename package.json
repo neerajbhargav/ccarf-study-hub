@@ -1,0 +1,21 @@
+{
+  "name": "ccarf-study-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A six-day study hub for the Claude Certified Architect – Foundations (CCAR-F) exam, with progress that syncs when you sign in.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Neeraj Bhargav Rondla",
+  "repository": { "type": "git", "url": "https://github.com/neerajbhargav/ccarf-study-hub.git" },
+  "homepage": "https://ccarf-study-hub.vercel.app",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/dev.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  },
+  "engines": { "node": ">=20" }
+}
