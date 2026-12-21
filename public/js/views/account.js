@@ -8,6 +8,8 @@ let prefillName = '';
 export const title = () => 'Account';
 
 export function render(main) {
+  const prev = main.querySelector('#authForm');
+  if (prev && prev.elements.name.value) prefillName = prev.elements.name.value;
   const user = store.user;
   const sync = syncText();
   const examDate = store.setting('examDate', '');
