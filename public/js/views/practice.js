@@ -180,7 +180,7 @@ function renderQ() {
       <span class="pill">Q ${S.i + 1} / ${S.qs.length}<span class="hide-sm"> · answered ${answered}</span></span>
       <span class="spacer"></span>
       ${S.seconds ? `<span class="timer" id="pxTimer">${fmt(remaining())}</span>` : ''}
-      <button class="btn sm ghost" data-act="exit">Exit</button>
+      <button class="btn sm ghost exit" data-act="exit" aria-label="Exit this attempt">${icon('x')}<span class="hide-sm">Exit</span></button>
     </div><div class="eprog"><i style="width:${(answered / S.qs.length) * 100}%"></i></div></div>
     <div class="wrap exam">
       <aside class="scen"><div class="k">Scenario</div><h3>${sc.name}</h3><p>${sc.ctx}</p></aside>
