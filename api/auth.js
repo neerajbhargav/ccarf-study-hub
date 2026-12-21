@@ -11,6 +11,7 @@ import {
   normalizeName, checkPassphrase, userKey, progressKey, hashPassphrase, verifyPassphrase,
   makeSessionCookie, clearSessionCookie, readSession, isSecure, json, readBody, sameOrigin,
 } from '../lib/auth.js';
+import { emptyState, sanitize } from '../public/js/merge.js';
 
 const MAX_FAILS = 8;
 const LOCK_MS = 15 * 60 * 1000;
@@ -39,7 +40,12 @@ export async function GET(request) {
     if (!storageReady()) return json({ user: null, accounts: false });
     const u = await sessionUser(request);
     if (!u) return json({ user: null, accounts: true });
-    return json({ user: { name: u.rec.name, createdAt: u.rec.createdAt }, accounts: true });
+    const out = { user: { name: u.rec.name, createdAt: u.rec.createdAt }, accounts: true };
+    if (new URL(request.url).searchParams.get('with') === 'state') {
+      const got = await read(progressKey(u.handle));
+      out.state = got ? sanitize(got.data) : emptyState();
+    }
+    return json(out);
   } catch (e) {
     console.error('auth GET', e);
     return json({ error: 'Something went wrong.' }, 500);

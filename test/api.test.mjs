@@ -48,7 +48,13 @@ test('sign up, sync progress, sign in elsewhere, and see it', async () => {
   assert.equal(state.settings.examDate.v, '2026-12-26');
 
   res = await auth.GET(req('GET', '/api/auth', null, c1));
-  assert.equal((await res.json()).user.name, 'Ada Lovelace');
+  const plain = await res.json();
+  assert.equal(plain.user.name, 'Ada Lovelace');
+  assert.equal(plain.state, undefined, 'state only when asked');
+
+  res = await auth.GET(req('GET', '/api/auth?with=state', null, c1));
+  const withState = await res.json();
+  assert.equal(withState.state.read['01'].v, true, 'startup check returns saved progress in one request');
 });
 
 test('unknown names and bad sessions are refused', async () => {

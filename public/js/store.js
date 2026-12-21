@@ -30,7 +30,12 @@ function changed() {
   scheduleSync();
 }
 
-function scheduleSync(delay = 1500) {
+// Saves are batched: a burst of changes becomes one write, and a hidden or closing tab flushes at once.
+// This keeps the free storage plan's monthly write allowance for real progress.
+const SYNC_DELAY = 8000;
+const PULL_EVERY = 120000;
+
+function scheduleSync(delay = SYNC_DELAY) {
   if (!meta.user) return;
   clearTimeout(timer);
   setStatus('pending');
@@ -161,14 +166,27 @@ export const store = {
   // accounts
   async checkSession() {
     try {
-      const r = await api('/api/auth');
+      const r = await api(meta.user ? '/api/auth?with=state' : '/api/auth');
       accountsAvailable = r.ok && r.data.accounts !== false;
       if (!r.ok) return;
       if (r.data.user) {
         meta.user = { name: r.data.user.name };
         persistMeta();
         emit('user');
-        syncNow();
+        if (r.data.state) {
+          // One request on load: take the saved copy, and push only if this device has something it lacks.
+          const server = r.data.state;
+          const merged = merge(state, server);
+          const localChanged = !sameState(merged, state);
+          state = merged;
+          persist();
+          meta.lastSync = Date.now();
+          persistMeta();
+          if (localChanged) emit('state');
+          if (!sameState(merged, server)) scheduleSync(1000); else setStatus('synced');
+        } else {
+          syncNow();
+        }
       } else if (meta.user) {
         signedOutElsewhere();
       }
@@ -229,8 +247,9 @@ export const store = {
 addEventListener('visibilitychange', () => {
   if (!meta.user) return;
   if (document.visibilityState === 'hidden' && status === 'pending') syncNow({ keepalive: true });
-  if (document.visibilityState === 'visible') syncNow();
+  if (document.visibilityState === 'visible' && (status === 'pending' || Date.now() - (meta.lastSync || 0) > PULL_EVERY)) syncNow();
 });
+addEventListener('pagehide', () => { if (meta.user && status === 'pending') syncNow({ keepalive: true }); });
 addEventListener('online', () => { if (meta.user) syncNow(); });
 addEventListener('storage', e => {
   if (e.key === KEY) { state = normalize(safeParse(e.newValue)); emit('state'); }
